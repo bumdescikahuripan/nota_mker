@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard BUMDES CMMSC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .active-nav { background: #1a5c2e; color: white; border-radius: 8px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        iframe { width: 100%; height: calc(100vh - 100px); border-radius: 12px; border: 1px solid #ddd; }
+    </style>
+</head>
+<body class="bg-gray-50 flex">
+
+    <aside class="w-64 bg-white h-screen sticky top-0 border-r flex flex-col p-4 hidden md:flex">
+        <div class="flex items-center space-x-3 mb-10 px-2">
+            <img src="https://i.ibb.co.com/8gjqjMfB/logo-cmmsc.jpg" width="35">
+            <span class="font-bold text-green-800 text-lg">BUMDES CMMSC</span>
+        </div>
+
+        <nav class="space-y-2 flex-grow">
+            <button onclick="openTab('input')" class="nav-link w-full flex items-center space-x-3 p-3 active-nav" id="btn-input">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                <span class="font-medium">Input Kwitansi</span>
+            </button>
+            <button onclick="openTab('riwayat'); loadData();" class="nav-link w-full flex items-center space-x-3 p-3 text-gray-600 hover:bg-gray-100 rounded-lg" id="btn-riwayat">
+                <i data-lucide="history" class="w-5 h-5"></i>
+                <span class="font-medium">Riwayat</span>
+            </button>
+            <button onclick="openTab('database')" class="nav-link w-full flex items-center space-x-3 p-3 text-gray-600 hover:bg-gray-100 rounded-lg" id="btn-database">
+                <i data-lucide="database" class="w-5 h-5"></i>
+                <span class="font-medium">Database (Sheet)</span>
+            </button>
+        </nav>
+
+        <div class="border-t pt-4">
+            <p class="text-[10px] text-gray-400 text-center uppercase">Versi 2.0 - 2026</p>
+        </div>
+    </aside>
+
+    <main class="flex-grow p-4 md:p-8 overflow-y-auto">
+        
+        <div class="md:hidden flex justify-between items-center mb-6 bg-white p-3 rounded-lg shadow-sm">
+            <img src="https://i.ibb.co.com/8gjqjMfB/logo-cmmsc.jpg" width="30">
+            <div class="flex space-x-4">
+                <button onclick="openTab('input')"><i data-lucide="plus-circle"></i></button>
+                <button onclick="openTab('riwayat'); loadData();"><i data-lucide="history"></i></button>
+                <button onclick="openTab('database')"><i data-lucide="database"></i></button>
+            </div>
+        </div>
+
+        <div id="sectionSaldo" class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+            </div>
+
+        <div id="input" class="tab-content active">
+            <div class="max-w-3xl bg-white rounded-xl shadow-sm p-6 border">
+                <h2 class="text-xl font-bold mb-6 text-gray-800 flex items-center border-b pb-3">
+                    <i data-lucide="file-text" class="mr-2 text-green-700"></i> Buat Kwitansi Baru
+                </h2>
+                <form id="kwitansiForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="hidden" name="action" value="save">
+                    <div>
+                        <label class="text-xs font-bold text-gray-500 uppercase">Nomor Bukti</label>
+                        <input type="text" name="no" id="no" readonly class="w-full p-2 bg-gray-50 border rounded mt-1 font-mono text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-gray-500 uppercase">Tanggal</label>
+                        <input type="date" name="tgl_input" id="tgl_input" required class="w-full p-2 border rounded mt-1 text-sm">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="text-xs font-bold text-gray-500 uppercase">Dibayarkan Kepada</label>
+                        <input type="text" name="klien" required class="w-full p-2 border rounded mt-1" placeholder="Nama Penerima">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-gray-500 uppercase">Sumber Kas</label>
+                        <select name="kas" required class="w-full p-2 border rounded mt-1 text-sm bg-white font-medium">
+                            <option value="Kas Tunai">💵 Kas Tunai</option>
+                            <option value="Kas Bank BJB">🏦 Bank BJB</option>
+                            <option value="Kas Bank BRI">🏦 Bank BRI</option>
+                            <option value="Kas Bank Mandiri">🏦 Bank Mandiri</option>
+                            <option value="Kas Akun DANA">📱 DANA BUMDes</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-gray-500 uppercase">Kategori</label>
+                        <select name="kategori" required class="w-full p-2 border rounded mt-1 text-sm bg-white">
+                            <option value="Modal Usaha">📦 Modal Usaha</option>
+                            <option value="Operasional Kantor">🏢 Operasional</option>
+                            <option value="Gaji & Honor">👥 Gaji/Honor</option>
+                            <option value="Lain-lain">✨ Lain-lain</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="text-xs font-bold text-gray-500 uppercase">Nominal (Rp)</label>
+                        <input type="number" name="total" id="total" required class="w-full p-3 border rounded mt-1 text-xl font-bold text-green-700">
+                        <div id="previewTerbilang" class="text-[10px] italic text-green-600 mt-1 uppercase font-bold">Terbilang: -</div>
+                        <input type="hidden" name="terbilang" id="terbilang">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="text-xs font-bold text-gray-500 uppercase">Keperluan</label>
+                        <textarea name="kegiatan" required class="w-full p-2 border rounded mt-1" rows="2"></textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <button type="submit" id="btnProses" class="w-full bg-green-800 text-white font-bold py-3 rounded-lg hover:bg-green-900 shadow-md transition">
+                            SIMPAN & CETAK
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="riwayat" class="tab-content">
+            <div class="bg-white rounded-xl shadow-sm p-6 border">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold">Riwayat Transaksi</h2>
+                    <button onclick="loadData()" class="text-green-700 text-sm font-bold border border-green-700 px-3 py-1 rounded-md hover:bg-green-50">🔄 Refresh</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gray-50 text-gray-500 uppercase text-[10px]">
+                            <tr>
+                                <th class="p-3 border-b">Tgl</th>
+                                <th class="p-3 border-b">No</th>
+                                <th class="p-3 border-b">Penerima</th>
+                                <th class="p-3 border-b">Nominal</th>
+                                <th class="p-3 border-b">Kas</th>
+                                <th class="p-3 border-b text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelData"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="database" class="tab-content">
+            <div class="bg-white rounded-xl shadow-sm p-2 border">
+                <div class="flex justify-between items-center p-3">
+                    <h2 class="font-bold text-gray-700">Google Sheet Database (View Only)</h2>
+                    <a href="LINK_GOOGLE_SHEET_ANDA" target="_blank" class="text-blue-600 text-xs font-bold underline">Buka di Tab Baru</a>
+                </div>
+                <iframe src="LINK_GOOGLE_SHEET_ANDA/edit?rm=minimal"></iframe>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const SCRIPT_URL = "SALIN_URL_WEB_APP_ANDA_DISINI";
+        
+        // GANTI INI dengan Link Google Sheets Anda
+        const SHEET_URL = "https://docs.google.com/spreadsheets/d/ID_SHEET_ANDA";
+
+        function openTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => {
+                l.classList.remove('active-nav');
+                l.classList.add('text-gray-600');
+            });
+            
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active-nav');
+            document.getElementById('btn-' + tabId).classList.remove('text-gray-600');
+        }
+
+        // --- Sisanya sama dengan logika JavaScript sebelumnya ---
+        // (GenerateNo, Terbilang, Submit Form, LoadData)
+
+        // Inisialisasi Icon Lucide
+        lucide.createIcons();
+    </script>
+</body>
+</html>
